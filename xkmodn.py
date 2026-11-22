@@ -1,6 +1,7 @@
 # x k mod n ; k is the multiplier
 import networkx as nx
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 import netgraph
 # from itertools import permutations
 # import math
@@ -31,6 +32,20 @@ def createGraph(k: int | list[int], n: int) -> nx.MultiDiGraph:
     G.graph['N'] = n
     return G
 
+def createCirculantGraph(k: int | list[int], n: int) -> nx.MultiDiGraph:
+    G = nx.MultiDiGraph()
+    G.add_nodes_from(range(0,n))
+
+    if isinstance(k, int): k = [k]
+
+    for k_i in k:
+        for x in range(0,n):
+            G.add_edge(x, (x+k_i) % n, k_value=k_i)
+    G.graph['k_values'] = k
+    G.graph['n'] = n
+    G.graph['N'] = n
+    return G
+
 def get_graph_nodes_units_colors(G: nx.MultiDiGraph):
     u = units(G.graph['n'])
     return ['red' if x in u else 'blue' for x in range(G.graph['n'])]
@@ -39,19 +54,19 @@ def get_graph_nodes_units_colormap(G: nx.MultiDiGraph):
     u = units(G.graph['n'])
     nodes_colormap = {}
     for n in G.nodes():
-        nodes_colormap[n] = 'gray' if n in u else 'white'
+        nodes_colormap[n] = 'lightgray' if n in u else 'white'
     return nodes_colormap
 
 def get_graph_edges_colormap(G: nx.MultiDiGraph):
-    color_map = {}
+    color_map: dict[int,str] = {}
     colors = ['blue', 'orange', 'green', 'red', 'white']
     for i,k in enumerate(G.graph['k_values']):
-        color_map[k] = colors[i % len(colors)] 
+        color_map[k] = colors[(i + 1) % len(colors)] 
 
-    edges_colormap = {}
+    edges_colormap: dict[tuple[int,int], str] = {}
     for u,v,k in G.edges.data('k_value'):
         edges_colormap[(u,v)] = color_map[k]
-    return edges_colormap
+    return edges_colormap, color_map
 
 def singlePlot(G: nx.MultiDiGraph):
     plt.plot()
@@ -62,11 +77,19 @@ def singlePlot(G: nx.MultiDiGraph):
 def singlePlotInteractive(G: nx.MultiDiGraph):
     plt.plot()
     nodes_color_map = get_graph_nodes_units_colormap(G)
-    edges_color_map = get_graph_edges_colormap(G)
+    edges_colormap, color_map = get_graph_edges_colormap(G)
 
-    interactivegraph = netgraph.InteractiveGraph(createGraph([3,8],11), node_labels=True, arrows=True,
-                                                 node_color=nodes_color_map, edge_color=edges_color_map)
+    legend_elements = [Line2D([0], [0], color=c, lw=2, label=f"k = {k}") for k,c in color_map.items()]
 
+    interactivegraph = netgraph.InteractiveGraph(G, node_labels=True, arrows=True,
+                                                  node_color=nodes_color_map, edge_color=edges_colormap,
+                                                  node_label_fontdict=dict(size=20))
+    
+    # Add legend to the Matplotlib axis
+    interactivegraph.ax.legend(handles=legend_elements, loc="upper right", title="Edge k", fontsize='xx-large', title_fontsize='xx-large')
+    plt.tight_layout()
+    mng = plt.get_current_fig_manager()
+    mng.window.showMaximized() # type: ignore
     plt.show()
 
 def multiPlot(Ks: list[int | list[int]], Ns: list[int]):

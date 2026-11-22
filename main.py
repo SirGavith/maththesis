@@ -54,7 +54,7 @@ def investigating_antidiagonal():
     # multiPlot([3,4,[3,4],2,5,[2,5],1,6,[1,6]],[7])
 
     # N = 11
-    print_information(N)
+    print_information(11)
     multiPlot([3,8,[3,8],2,9,[2,9]],[11])
     multiPlot([4,7,[4,7],5,6,[5,6]],[11])
 
@@ -67,7 +67,7 @@ def investigating_antidiagonal():
     # print('7,17',fixing_number(createGraph([7,17],N)))
     # print('11,13',fixing_number(createGraph([11,13],N)))
 
-def compare_circulant_fixing(N):
+def compare_circulant_fixing(N: int):
     inv = inverses(N)
     print(f'N={N}')
     print('fix(G), simple circulant fix(G)')
@@ -105,14 +105,27 @@ def compare_circulant_fixing(N):
         print(' '.join(fix_nums))   
 
 
-N=11
-print_information(N)
+# N=11
+# print_information(N)
+
+
+# G = createCirculantGraph([1,6],10)
+# compare_circulant_fixing(N)
+# G = createGraph([3,6],11)
+# auts = automorphisms(G)
+# print(len(auts))
+# print(auts)
+# print(automorphisms(G))
+# singlePlotInteractive(G)
+
+G = createGraph([2,3],10)
+singlePlotInteractive(G)
+# singlePlotInteractive(createGraph([],7))
+# singlePlotInteractive(createGraph([1,3],10))
 
 # multiPlot([3,5,[3,5], 4,5,[4,5], 9],[N])
 # multiPlot([[2,2**8], [2,2**9], [2, 1]],[N])
 
 
-# print(automorphisms(createGraph([3,8],11)))
-# print(len(automorphisms(createGraph([3,8],11))))
 # print(fixing_number_set(createGraph([3,8],11)))
-singlePlotInteractive(createGraph([3,8],11))
+# singlePlotInteractive(createGraph([3,8],11))

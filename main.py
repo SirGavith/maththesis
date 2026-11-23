@@ -118,8 +118,20 @@ def compare_circulant_fixing(N: int):
 # print(automorphisms(G))
 # singlePlotInteractive(G)
 
-G = createGraph([2,3],10)
-singlePlotInteractive(G)
+G23 = createGraph([2,3],10)
+G24 = createGraph([2,4],10)
+G33 = createGraph([3,3],10)
+G34 = createGraph([3,4],10)
+
+N = 10
+
+Gs = [
+    [createGraph([k1,k2], N) for k2 in range(5,10)] for k1 in range(5,10)
+]
+
+iGs = multiPlotInteractive(Gs)
+
+
 # singlePlotInteractive(createGraph([],7))
 # singlePlotInteractive(createGraph([1,3],10))
 
@@ -129,3 +141,5 @@ singlePlotInteractive(G)
 
 # print(fixing_number_set(createGraph([3,8],11)))
 # singlePlotInteractive(createGraph([3,8],11))
+
+plt.show()

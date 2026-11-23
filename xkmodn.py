@@ -153,7 +153,51 @@ def multiPlot(Ks: list[int | list[int]], Ns: list[int]):
         for i, ax in enumerate(axs):
             ax.set_title(f'G({Ks[i]}, {Ns[0]})')
 
+def multiPlotInteractive(Graphs: list[list[nx.MultiDiGraph]]):
+    rows = len(Graphs)
+    cols = max(len(r) for r in Graphs)
 
+    if rows == 1 and cols == 1:
+        singlePlotInteractive(Graphs[0][0])
+        return
+
+    interactivegraphs = []
+
+    fig, axs = plt.subplots(rows, cols, constrained_layout=True)
+    for row in range(rows):
+        for col in range(cols):
+            if rows != 1:
+                axs[row,col].set_xticklabels([])
+                axs[row,col].set_yticklabels([])
+            else:
+                axs[col].set_xticklabels([])
+                axs[col].set_yticklabels([])
+
+            plt.subplot2grid((rows, cols), (row, col))
+
+            # first_k = k if isinstance(k, int) else k[0]
+            # color = ['green','blue','orange','purple', 'red'][(n+first_k)%5]
+
+            G = Graphs[row][col]
+            color_map = get_graph_nodes_units_colors(G)
+
+            nodes_color_map = get_graph_nodes_units_colormap(G)
+            edges_colormap, color_map = get_graph_edges_colormap(G)
+        
+            # legend_elements = [Line2D([0], [0], color=c, lw=2, label=f"k = {k}") for k,c in color_map.items()]
+
+            interactivegraph = netgraph.InteractiveGraph(G, node_labels=True, arrows=True,
+                                                node_color=nodes_color_map, edge_color=edges_colormap)
+            # interactivegraph.ax.legend(handles=legend_elements, loc="upper right",)# title=f"N = {G.graph['n']}")
+
+            axs[row,col].set_axis_off()
+            interactivegraphs.append(interactivegraph)
+
+    mng = plt.get_current_fig_manager()
+    mng.window.showMaximized() # type: ignore
+    plt.tight_layout()
+    return interactivegraphs
+    
 
 def automorphisms(graph: nx.MultiDiGraph) -> list[dict[int,int]]:
     return list(nx.algorithms.isomorphism.MultiDiGraphMatcher(graph, graph).isomorphisms_iter())

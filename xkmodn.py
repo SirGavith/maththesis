@@ -74,6 +74,24 @@ def singlePlot(G: nx.MultiDiGraph):
     nx.draw(G, with_labels=True, font_color='white', node_color=colors)
     plt.show()
 
+def singlePlotAnim(G: nx.MultiDiGraph) -> netgraph.InteractiveGraph:
+    plt.plot()
+    nodes_color_map = get_graph_nodes_units_colormap(G)
+    edges_colormap, color_map = get_graph_edges_colormap(G)
+
+    legend_elements = [Line2D([0], [0], color=c, lw=2, label=f"k = {k}") for k,c in color_map.items()]
+
+    igraph = netgraph.InteractiveGraph(G, node_labels=True, arrows=True,
+                                                    node_color=nodes_color_map, edge_color=edges_colormap,)
+                                                    # node_label_fontdict=dict(size=20))
+    
+    # Add legend to the Matplotlib axis
+    # igraph.ax.legend(handles=legend_elements, loc="upper right", title="Edge k", fontsize='large', title_fontsize='large')
+    plt.tight_layout()
+    # mng = plt.get_current_fig_manager()
+    # mng.window.showMaximized() # type: ignore
+    return igraph
+
 def singlePlotInteractive(G: nx.MultiDiGraph):
     plt.plot()
     nodes_color_map = get_graph_nodes_units_colormap(G)

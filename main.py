@@ -1,3 +1,5 @@
+from matplotlib.animation import FuncAnimation, PillowWriter
+
 from mathy import *
 from xkmodn import *
 
@@ -104,42 +106,81 @@ def compare_circulant_fixing(N: int):
 
         print(' '.join(fix_nums))   
 
+def make_animation():
+    G = createGraph(7,10)
 
-# N=11
-# print_information(N)
+    fig, ax = plt.subplots()
+    igraph = singlePlotAnim(G)
 
+    rotating_time = 1 # s
+    static_time = 0.5 #s
+    swap_time = 1 # s
 
-# G = createCirculantGraph([1,6],10)
-# compare_circulant_fixing(N)
-# G = createGraph([3,6],11)
-# auts = automorphisms(G)
-# print(len(auts))
-# print(auts)
-# print(automorphisms(G))
-# singlePlotInteractive(G)
+    total_time = rotating_time + static_time + swap_time + 1
+    fps = 30
+    num_frames = math.ceil(total_time * fps)
+    num_rotating_frames = math.ceil(rotating_time * fps)
+    num_static_frames = math.ceil(static_time * fps)
+    num_swap_frames = math.ceil(swap_time * fps)
 
-G23 = createGraph([2,3],10)
-G24 = createGraph([2,4],10)
-G33 = createGraph([3,3],10)
-G34 = createGraph([3,4],10)
+    rotating_cycle = [1,7,9,3]
+    rotating_cycle_radius = 0.18
+    rotating_cycle_pivot = np.array([0.75,0.5])
 
-N = 10
+    swaps = [[2,1],[6,3],[8,9],[4,7], [0,5]]
 
-Gs = [
-    [createGraph([k1,k2], N) for k2 in range(5,10)] for k1 in range(5,10)
-]
+    nodePos: dict[int, list[float]] = {
+        0: [0.35, 0.2],
+        1: [1-0.25,0.68],
+        2: [0.07, 0.5],
+        3: [1-0.07, 0.5],
+        4: [0.25, 0.68],
+        5: [1-0.35, 0.2],
+        6: [0.25, 0.32],
+        7: [1-0.43,0.5],
+        8: [0.43, 0.5],
+        9: [1-0.25,0.32]
+    }
 
-iGs = multiPlotInteractive(Gs)
+    nodePaths: dict[int, np.ndarray] = {
+        node: np.tile(xy, (num_frames, 1)) for node, xy in nodePos.items()
+    }
 
+    node_angles = [2 * np.pi * i / len(rotating_cycle) for i in range(len(rotating_cycle))]
+    thetas = np.linspace(np.pi/2, 0, num_rotating_frames)
 
-# singlePlotInteractive(createGraph([],7))
-# singlePlotInteractive(createGraph([1,3],10))
+    for i, node in enumerate(rotating_cycle):
+        node_thetas = thetas + node_angles[i]
 
-# multiPlot([3,5,[3,5], 4,5,[4,5], 9],[N])
-# multiPlot([[2,2**8], [2,2**9], [2, 1]],[N])
+        nodePaths[node][:num_rotating_frames,0] = rotating_cycle_pivot[0] + rotating_cycle_radius * np.cos(node_thetas)
+        nodePaths[node][:num_rotating_frames,1] = rotating_cycle_pivot[1] + rotating_cycle_radius * np.sin(node_thetas)
+        nodePaths[node][num_rotating_frames:] = nodePaths[node][num_rotating_frames - 1]
 
+    swap_start = num_rotating_frames + num_static_frames
+    swap_end = swap_start + num_swap_frames
 
-# print(fixing_number_set(createGraph([3,8],11)))
-# singlePlotInteractive(createGraph([3,8],11))
+    for i, (nodea,nodeb) in enumerate(swaps):
+        for fro, to in [(nodea, nodeb), (nodeb, nodea)]:
+            node_x = np.linspace(nodePaths[fro][swap_start][0], nodePaths[to][swap_start][0], num_swap_frames)
+            nodePaths[fro][swap_start: swap_end, 0] = node_x
+            node_y = np.linspace(nodePaths[fro][swap_start][1], nodePaths[to][swap_start][1], num_swap_frames)
+            nodePaths[fro][swap_start: swap_end, 1] = node_y
+
+            nodePaths[fro][swap_end:] = nodePaths[fro][swap_end - 1]
+
+    def update(ii):
+        assert igraph.node_positions is not None
+        for nodeid in igraph.nodes:
+            igraph.node_positions[nodeid] = nodePaths[nodeid][ii, ...]
+
+        igraph._update_node_artists(igraph.nodes)
+        igraph._update_node_label_positions()
+        edges = igraph._get_stale_edges(igraph.nodes)
+        igraph._update_edges(edges)
+        return []
+
+    anim = FuncAnimation(fig, update, frames=num_frames, interval=1000/fps, blit=False)
+
+    anim.save("./anims/a.gif", writer=PillowWriter(fps=20))
 
 plt.show()
